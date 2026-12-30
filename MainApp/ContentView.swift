@@ -4,7 +4,7 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         VStack(spacing: 8) {
-            Text("Untitled")
+            Text("Harbour")
                 .font(.largeTitle.bold())
                 .accessibilityIdentifier("title")
             Text("It runs. Nothing here yet.")

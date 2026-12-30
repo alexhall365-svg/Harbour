@@ -6,8 +6,8 @@ final class AppIdentityTests: XCTestCase {
         XCTAssertEqual(Bundle.main.infoDictionary?["MinimumOSVersion"] as? String, "17.0")
     }
 
-    func testIsIPhoneOnly() {
-        XCTAssertEqual(Bundle.main.infoDictionary?["UIDeviceFamily"] as? [Int], [1])
+    func testRunsOnIPhoneAndIPad() {
+        XCTAssertEqual(Bundle.main.infoDictionary?["UIDeviceFamily"] as? [Int], [1, 2])
     }
 
     func testHasNoExtensions() throws {

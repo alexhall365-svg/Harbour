@@ -1,7 +1,7 @@
 # Build plan: a free alternative to SocialLite
 
 Prepared 30 December 2026 for Claude Code, running on Alex's Mac.
-Name: not chosen yet. Nothing in the project should commit to one.
+Working name: **Harbour** (branding for now, not final; not checked for clashes).
 
 ## 1. Goal
 
@@ -21,7 +21,7 @@ An iPhone app that lets Alex use Instagram and Snapchat without Reels, Spotlight
 | Edge over SocialLite, once public | Fairer price, and free Snapchat support |
 | Price | Completely free |
 | First networks | Instagram and Snapchat as a minimum |
-| Platform | iPhone only |
+| Platform | iPhone first; iPad is fine too |
 | Real apps | No app lock. Alex deletes or hides the real Instagram and Snapchat |
 | Direction | Grow into a wider self-improvement app |
 

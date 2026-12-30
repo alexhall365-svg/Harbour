@@ -1,10 +1,12 @@
-# Untitled iPhone app
+# Harbour (working name)
 
 An iPhone app for using Instagram and Snapchat without Reels, Spotlight or other endless feeds. The full plan is in [PLAN.md](PLAN.md). Work on one phase at a time.
 
 **Now:** Phase 0, waiting at Gate 0 (the empty app runs on Alex's iPhone).
 
-**Name:** not chosen. Use "Untitled" on screen and `MainApp` in code. Keep any name out of the bundle ID.
+**Name:** Harbour is the branding for now, not a final choice. Use it on screen, `MainApp` in code, and keep it out of the bundle ID.
+
+**Devices:** design for iPhone first. It should also work on iPad.
 
 ## Commands
 

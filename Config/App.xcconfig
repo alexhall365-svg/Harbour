@@ -1,5 +1,6 @@
 // App identity. The bundle ID must match the App ID registered with Apple (docs/gate-0.md).
-APP_DISPLAY_NAME = Untitled
+// Working name, easy to change: also in ContentView.swift. Keep it out of the bundle ID.
+APP_DISPLAY_NAME = Harbour
 APP_BUNDLE_ID = com.alexhall.social
 MARKETING_VERSION = 0.1
 CURRENT_PROJECT_VERSION = 1

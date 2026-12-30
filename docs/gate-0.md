@@ -42,7 +42,7 @@ You don't need to register your iPhone or make certificates. Xcode does both in 
 4. If Xcode says Developer Mode is off: on the iPhone, open **Settings > Privacy & Security > Developer Mode**, turn it on, restart, and confirm.
 5. Press **Run** (Cmd+R).
 
-**Gate 0 is passed** when the iPhone shows "Untitled" and "It runs. Nothing here yet."
+**Gate 0 is passed** when the iPhone shows "Harbour" and "It runs. Nothing here yet."
 
 ## 5. Note your "before" numbers
 
