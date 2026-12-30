@@ -1,7 +1,9 @@
 name: CI
 
-# Run by hand only: macOS runners use up a private repo's free minutes ten times faster.
-on: workflow_dispatch
+# Mac runners are free while this repo is public.
+on:
+  push:
+  workflow_dispatch:
 
 permissions:
   contents: read

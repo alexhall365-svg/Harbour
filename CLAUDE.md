@@ -14,6 +14,8 @@ An iPhone app for using Instagram and Snapchat without Reels, Spotlight or other
 - `xcodegen generate`: run after adding, moving or removing files. `MainApp.xcodeproj` is generated and git-ignored, so change `project.yml` instead.
 - The bundle ID is in `Config/App.xcconfig`. The signing team is in `Config/Local.xcconfig`, which is git-ignored.
 
+This repo is public: never commit anything private. GitHub runs the tests on a Mac after every push.
+
 ## Working rules
 
 - Build and run the tests after every change. Never report something as working unless it was built and run.

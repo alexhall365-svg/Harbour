@@ -108,7 +108,7 @@ The selectors above are illustrative. Confirm each one against the live site.
 ### Phase 0: Groundwork (start now)
 
 - [ ] Read CloseGram's full source. Report where data goes, any network calls other than to Instagram, and whether to fork it or only learn from it.
-- [ ] Create a private GitHub repo, Xcode project, tests and `CLAUDE.md`.
+- [ ] Create a GitHub repo (public, so its Mac test runs are free), Xcode project, tests and `CLAUDE.md`.
 - [ ] Alex: register the bundle ID in Apple's developer portal.
 - [ ] Alex: note today's daily averages for Instagram and Snapchat from Settings > Screen Time, so there's a "before" to compare with.
 
