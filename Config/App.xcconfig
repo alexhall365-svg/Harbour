@@ -1,0 +1,8 @@
+// App identity. The bundle ID must match the App ID registered with Apple (docs/gate-0.md).
+APP_DISPLAY_NAME = Untitled
+APP_BUNDLE_ID = com.alexhall.social
+MARKETING_VERSION = 0.1
+CURRENT_PROJECT_VERSION = 1
+
+// Your team ID lives in this git-ignored file.
+#include? "Local.xcconfig"

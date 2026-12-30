@@ -1,0 +1,57 @@
+# XcodeGen spec. Generate the Xcode project with: xcodegen generate
+name: MainApp
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  MainApp:
+    type: application
+    platform: iOS
+    sources: [MainApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1" # iPhone only; set per target, because XcodeGen sets "1,2" there
+        INFOPLIST_KEY_CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+  MainAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [MainAppTests]
+    dependencies:
+      - target: MainApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
+        TARGETED_DEVICE_FAMILY: "1" # iPhone only; set per target, because XcodeGen sets "1,2" there
+  MainAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [MainAppUITests]
+    dependencies:
+      - target: MainApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
+        TARGETED_DEVICE_FAMILY: "1" # iPhone only; set per target, because XcodeGen sets "1,2" there
+        TEST_TARGET_NAME: MainApp
+schemes:
+  MainApp:
+    build:
+      targets:
+        MainApp: all
+        MainAppTests: [test]
+        MainAppUITests: [test]
+    test:
+      targets: [MainAppTests, MainAppUITests]
