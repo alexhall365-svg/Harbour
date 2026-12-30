@@ -8,13 +8,14 @@ An iPhone app for using Instagram and Snapchat without Reels, Spotlight or other
 
 **Devices:** design for iPhone first. It should also work on iPad.
 
-## Commands
+## Building
 
-- `scripts/test.sh`: generates the Xcode project, then builds and runs all tests on a simulator. Needs a Mac with Xcode and `brew install xcodegen`.
-- `xcodegen generate`: run after adding, moving or removing files. `MainApp.xcodeproj` is generated and git-ignored, so change `project.yml` instead.
-- The bundle ID is in `Config/App.xcconfig`. The signing team is in `Config/Local.xcconfig`, which is git-ignored.
+Follow [docs/building.md](docs/building.md): a `claude/` branch, CI on GitHub's Macs, screenshots, merge to `main`, then TestFlight. It is modelled on Alex's other app, Quire.
 
-This repo is public: never commit anything private. GitHub runs the tests on a Mac after every push.
+- `scripts/test.sh` and `scripts/screenshots.sh` need a Mac, so the workflows run them.
+- `MainApp.xcodeproj` is generated and git-ignored. Change `project.yml` instead.
+- The app name and bundle ID are in `Config/App.xcconfig`.
+- This repo and its build logs are public: never commit or print anything private. Signing keys live only in GitHub's secrets.
 
 ## Working rules
 

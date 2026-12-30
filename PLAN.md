@@ -1,6 +1,6 @@
 # Build plan: a free alternative to SocialLite
 
-Prepared 30 December 2026 for Claude Code, running on Alex's Mac.
+Prepared 30 December 2026 for Claude Code. Built in the cloud the way Quire is: see [docs/building.md](docs/building.md).
 Working name: **Harbour** (branding for now, not final; not checked for clashes).
 
 ## 1. Goal
@@ -112,7 +112,7 @@ The selectors above are illustrative. Confirm each one against the live site.
 - [ ] Alex: register the bundle ID in Apple's developer portal.
 - [ ] Alex: note today's daily averages for Instagram and Snapchat from Settings > Screen Time, so there's a "before" to compare with.
 
-**Gate 0:** the empty app runs on Alex's iPhone.
+**Gate 0:** the empty app runs on Alex's iPhone, installed through TestFlight.
 
 ### Phase 1: Filtered networks
 

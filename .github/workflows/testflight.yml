@@ -1,0 +1,141 @@
+name: TestFlight
+
+# Builds, signs and uploads the app to TestFlight. Run it from the Actions tab.
+# It also runs monthly, so builds never reach TestFlight's 90-day expiry; that run is
+# skipped when a recent build exists or nothing has been uploaded yet.
+# Set-up: docs/gate-0.md. Based on Quire's workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      allow_missing_work:
+        description: "Allow a build that lacks changes already on TestFlight (normally refused)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "43 5 2 * *"
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  # TestFlight installs the highest build number, so a build made from older code
+  # would quietly take features away. This refuses one.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check this build includes everything already on TestFlight
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ALLOW_MISSING_WORK: ${{ inputs.allow_missing_work || false }}
+        run: |
+          answer() { echo "go=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+          # A skipped monthly run also counts as a success, so look for one that really uploaded.
+          previous=""
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/testflight.yml/runs?status=success&per_page=20" --jq '.workflow_runs[].id'); do
+            uploaded=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "upload" and .conclusion == "success")] | length')
+            if [ "$uploaded" -gt 0 ]; then
+              previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '"\(.head_sha) \(.created_at) \(.run_number)"')
+              break
+            fi
+          done
+          if [ -z "$previous" ]; then
+            echo "Nothing uploaded yet."
+            [ "$EVENT" = schedule ] && answer false
+            answer true
+          fi
+          read -r sha date build <<< "$previous"
+          echo "Last upload: build $build from ${sha:0:7} on $date"
+          if [ "$EVENT" = schedule ]; then
+            age=$(( ( $(date +%s) - $(date -d "$date" +%s) ) / 86400 ))
+            if [ "$age" -lt 60 ]; then echo "::notice::Skipped: build $build is only $age days old."; answer false; fi
+          fi
+          git fetch --quiet origin "$sha" 2>/dev/null || true
+          if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then answer true; fi
+          if [ "$ALLOW_MISSING_WORK" = true ]; then
+            echo "::warning::Building anyway: this lacks changes from build $build."
+            answer true
+          fi
+          echo "::error::This build would remove changes that are in build $build. Merge that work first. Missing commits:"
+          git log --oneline "HEAD..$sha" 2>/dev/null | head -20 || true
+          exit 1
+
+  upload:
+    needs: check
+    if: needs.check.outputs.go == 'true'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check set-up and install the App Store Connect key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$TEAM_ID" ] || missing="$missing APPLE_TEAM_ID(variable)"
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID(secret)"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID(secret)"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8(secret)"
+          if [ -n "$missing" ]; then
+            echo "::error::Not set up yet. Missing:$missing. See docs/gate-0.md."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+
+      - name: Select newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+
+      - name: Generate Xcode project
+        run: brew install xcodegen && xcodegen generate
+
+      # Unsigned: signing here would need a registered device. The next step signs it once,
+      # for distribution, with signing managed by Apple.
+      - name: Archive
+        run: |
+          xcodebuild archive -project MainApp.xcodeproj -scheme MainApp -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/MainApp.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+
+      - name: Sign and upload
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/MainApp.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build $GITHUB_RUN_NUMBER. It shows in TestFlight once Apple has processed it."
+
+      - name: Remove key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

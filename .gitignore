@@ -7,3 +7,5 @@ DerivedData/
 build/
 *.xcresult
 .DS_Store
+shots/
+__pycache__/

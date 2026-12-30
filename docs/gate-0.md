@@ -1,49 +1,48 @@
 # Gate 0: get the empty app onto your iPhone
 
-You need a Mac with Xcode, your iPhone and a cable, and a paid Apple Developer membership where you are the Account Holder or an Admin.
+No Mac or cable needed. This is the set-up you did for Quire, and it only has to be done once. You need to be the Account Holder or an Admin of your Apple Developer account.
 
-## 1. Choose the bundle ID
+## 1. Register the bundle ID
 
-The project uses `com.alexhall.social`. It is only a suggestion. Users don't normally see it, but it can't be changed once a build has been uploaded to App Store Connect. To use another, change `APP_BUNDLE_ID` in `Config/App.xcconfig` before you go on.
+`com.alexhall.social` doesn't mention the app's name, so the name can still change. The ID can't be changed once a build has been uploaded.
 
-## 2. Register it with Apple
+1. Open [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources), click **Identifiers**, then **+**.
+2. Select **App IDs** and click **Continue**. Check that the type is **App**, then **Continue** again.
+3. In **Description**, type `Social app`.
+4. Select **Explicit** and enter `com.alexhall.social`.
+5. Leave **Capabilities** as they are. Click **Continue**, then **Register**.
 
-1. Open [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources) and sign in.
-2. Click **Identifiers** in the sidebar, then the **+** button at the top left.
-3. Select **App IDs** and click **Continue**.
-4. Check that the type **App** is selected and click **Continue**.
-5. In **Description**, type `Social app` (a private label).
-6. Select **Explicit** and enter `com.alexhall.social` in **Bundle ID**.
-7. Leave every box under **Capabilities** as it is. The app needs none, and Family Controls must stay off.
-8. Click **Continue**, check the details, then click **Register**.
+If the ID is taken, choose another and change `APP_BUNDLE_ID` in `Config/App.xcconfig` to match.
 
-If Apple says the ID is not available, choose another, such as `com.alexhall.social2`, and update `Config/App.xcconfig` to match.
+## 2. Create the app in App Store Connect
 
-You don't need to register your iPhone or make certificates. Xcode does both in step 4.
+1. Open [App Store Connect](https://appstoreconnect.apple.com/apps), click **+**, then **New App**.
+2. Choose **iOS**, your language, and the bundle ID from step 1. For **SKU**, type `social-app`.
+3. **Name** must be unique on the App Store, so plain "Harbour" may be refused. Anything works for now, such as `Harbour (working title)`. You can change it before release.
 
-## 3. Set up the project on your Mac
+## 3. Give GitHub the keys
 
-1. Find your Team ID: at [developer.apple.com/account](https://developer.apple.com/account), look under **Membership details**. It is 10 letters and numbers.
-2. Clone this repository to your Mac. In Terminal, go to its folder and run:
+In this repository, open **Settings > Secrets and variables > Actions**. Use the same values as in Quire. GitHub won't show you Quire's saved secrets, so copy them from where you got them:
 
-   ```sh
-   brew install xcodegen
-   cp Config/Local.xcconfig.example Config/Local.xcconfig
-   open -e Config/Local.xcconfig     # put your Team ID in, then save
-   scripts/test.sh                   # should end with "All tests passed."
-   open MainApp.xcodeproj
-   ```
+| Tab | Name | Where to find it |
+| --- | --- | --- |
+| Secrets | `ASC_KEY_ID` | App Store Connect > Users and Access > Integrations > App Store Connect API |
+| Secrets | `ASC_ISSUER_ID` | The same page |
+| Secrets | `ASC_KEY_P8` | The full text of the `.p8` file you downloaded for Quire |
+| Variables | `APPLE_TEAM_ID` | Quire's variables, or developer.apple.com/account > Membership details |
 
-## 4. Run it on your iPhone
+Apple lets you download a `.p8` file only once. If you no longer have it, create a new key with **Admin** access and use that key's ID.
 
-1. Connect the iPhone by cable, unlock it, and tap **Trust** if it asks.
-2. In Xcode, open **Settings > Accounts** and check that your Apple Account is there.
-3. Choose your iPhone from the device menu at the top of the Xcode window.
-4. If Xcode says Developer Mode is off: on the iPhone, open **Settings > Privacy & Security > Developer Mode**, turn it on, restart, and confirm.
-5. Press **Run** (Cmd+R).
+**Put the keys only in GitHub's settings, never in a file here or in a chat.** This repository is public.
+
+## 4. Build and install
+
+1. Open **Actions > TestFlight > Run workflow**, or ask Claude to run it.
+2. When Apple has processed the build, open the app in App Store Connect, then **TestFlight**. Create an **Internal Testing** group and add yourself.
+3. Install it from the TestFlight app on your iPhone.
 
 **Gate 0 is passed** when the iPhone shows "Harbour" and "It runs. Nothing here yet."
 
 ## 5. Note your "before" numbers
 
-On the iPhone, open **Settings > Screen Time > See All App & Website Activity** and choose **Week**. Write down the daily average for Instagram and for Snapchat. Do this before deleting either app.
+On the iPhone, open **Settings > Screen Time > See All App & Website Activity** and choose **Week**. Write down the daily average for Instagram and for Snapchat, before deleting either app. Keep the numbers out of this repository.

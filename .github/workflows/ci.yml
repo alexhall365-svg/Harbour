@@ -1,9 +1,14 @@
 name: CI
 
-# Mac runners are free while this repo is public.
+# Builds the app and runs the tests after every push, except documentation-only changes.
 on:
   push:
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
