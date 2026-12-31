@@ -24,13 +24,15 @@ An iPhone app that lets Alex use Instagram and Snapchat without Reels, Spotlight
 | Platform | iPhone first; iPad is fine too |
 | Real apps | No app lock. Alex deletes or hides the real Instagram and Snapchat |
 | Direction | Grow into a wider self-improvement app |
+| Friends' posts and stories | Alex can see all of them, reels friends post included |
 
 ### Assumed, so change freely
 
 | Topic | Working assumption |
 | --- | --- |
 | First screen | DM inbox, with the feed one tap away |
-| Feed | Following only, newest first, stops at 20 posts |
+| Feed | Following only, newest first. Shows everything new, then stops at "all caught up". A limit of 10, 20 or 30 posts is optional |
+| Friends' reels | Play in the feed one at a time, and never open the endless viewer |
 | Strictness | Tightening a rule is instant; loosening it takes 24 hours |
 | Posting | Through the websites, within what they allow |
 | Minimum iOS | 17.0 |
@@ -117,7 +119,8 @@ The selectors above are illustrative. Confirm each one against the live site.
 ### Phase 1: Filtered networks
 
 - [ ] Instagram: log in, inbox first, Following feed that ends, stories, profiles, search.
-- [ ] Hide Reels, Explore, suggested posts and ads. A Reel sent in a DM plays once, with no swipe to the next.
+- [ ] Show every new post and story from people Alex follows. Check on the live site that none are missing, and that stories stop after the last person instead of running into ads or suggestions.
+- [ ] Hide the endless Reels feed, Explore, suggested posts and ads. A Reel sent in a DM plays once, with no swipe to the next.
 - [ ] Snapchat trial: login, chat, sending a snap, stories, camera permission, layout on a small screen, and staying logged in for seven days. Check whether logging in needs the real Snapchat app installed, because that decides whether it can be deleted. Use an account Alex could afford to lose. Don't hold up Phase 2 for this trial.
 - [ ] Rules engine with unit tests for selectors, route blocks and allowed routes.
 
